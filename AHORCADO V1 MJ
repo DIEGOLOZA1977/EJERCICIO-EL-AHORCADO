@@ -1,0 +1,190 @@
+"""================================================================================
+JUEGO DEL AHORCADO - DIEGO LOZA 
+Asignatura: Lógica de Programación 1 (UIDE / ASU)
+Arquitectura: 4 Capas (Datos, Comunicación, Aplicación y Presentación)
+
+Características:
+- Banco de 30 palabras organizadas en 3 categorías.
+- Selección inicial de Categoría y Nivel de Dificultad (Fácil, Normal, Difícil).
+- En cada turno el jugador puede ingresar directamente una letra (A-Z, Ñ)
+  o solicitar hasta 2 pistas (o revelar una letra) reduciendo 1 vida por pista,
+  siempre que cuente con más de 1 vida disponible.
+================================================================================"""
+
+import random
+import sys
+
+
+# ==============================================================================
+# 1. CAPA DE DATOS (Data Layer)
+# Almacena el banco de 30 palabras secretas con 2 pistas cada una y niveles.
+# ==============================================================================
+BANCO_PALABRAS = [
+    # --- Categoría 1: Programación e IA (10 palabras) ---
+    {"palabra": "ALGORITMO",
+        "categoria": "Programación e IA",
+        "pista1": "Secuencia finita, ordenada y lógica de pasos para resolver un problema.",
+        "pista2": "Se representa gráficamente mediante un diagrama de flujo antes de programar."},
+    {"palabra": "VARIABLE",
+        "categoria": "Programación e IA",
+        "pista1": "Espacio en la memoria RAM que almacena un dato cuyo valor puede cambiar.",
+        "pista2": "En clase se compara con una caja flexible que se ajusta al tamaño del dato."},
+    {"palabra": "PYTHON",
+        "categoria": "Programación e IA",
+        "pista1": "Lenguaje de programación interpretado y de tipado dinámico muy popular.",
+        "pista2": "Es el lenguaje principal usado en Ciencia de Datos e Inteligencia Artificial."},
+    {"palabra": "HEURISTICA",
+        "categoria": "Programación e IA",
+        "pista1": "Enfoque de resolución de problemas basado en la experiencia y creatividad.",
+        "pista2": "Se diferencia del enfoque algorítmico porque no sigue una receta rígida."},
+    {"palabra": "BOOLEANO",
+        "categoria": "Programación e IA",
+        "pista1": "Tipo de dato lógico usado frecuentemente como bandera para evaluar estados.",
+        "pista2": "Solo puede tomar dos posibles valores: True (verdadero) o False (falso)."},
+    {"palabra": "ARQUITECTURA",
+        "categoria": "Programación e IA",
+        "pista1": "Estructura general que organiza los componentes principales de un software.",
+        "pista2": "Un modelo muy utilizado divide el sistema en 4 capas: Datos, Comunicación, Aplicación y Presentación."},
+    {"palabra": "SINTAXIS",
+        "categoria": "Programación e IA",
+        "pista1": "Conjunto de reglas que indican cómo escribir correctamente las instrucciones.",
+        "pista2": "Si se viola una de estas reglas, el intérprete muestra un error antes de ejecutar."},
+    {"palabra": "COMPILADOR",
+        "categoria": "Programación e IA",
+        "pista1": "Programa traductor que convierte código fuente en lenguaje máquina.",
+        "pista2": "Traduce el programa completo a ceros y unos antes de poder ejecutarlo."},
+    {"palabra": "ENTEROS",
+        "categoria": "Programación e IA",
+        "pista1": "Tipo de dato numérico que representa cantidades sin parte decimal.",
+        "pista2": "En Python y otros lenguajes se identifica con la palabra reservada 'int'."},
+    {"palabra": "OPERADOR",
+        "categoria": "Programación e IA",
+        "pista1": "Símbolo especial que indica qué operación realizar entre dos o más operandos.",
+        "pista2": "Puede ser aritmético (+, -, *, //, **), relacional (<, >) o lógico (and, or)."},
+
+    # --- Categoría 2: Ingeniería y Ciencia (10 palabras) ---
+    {"palabra": "PROCESADOR",
+        "categoria": "Ingeniería y Ciencia",
+        "pista1": "Componente fundamental de hardware encargado de ejecutar las instrucciones.",
+        "pista2": "También conocido por sus siglas en inglés como CPU."},
+    {"palabra": "HARDWARE",
+        "categoria": "Ingeniería y Ciencia",
+        "pista1": "Conjunto de componentes físicos y tangibles de un sistema informático.",
+        "pista2": "Incluye elementos como el teclado, monitor, placa madre y memoria RAM."},
+    {"palabra": "SOFTWARE",
+        "categoria": "Ingeniería y Ciencia",
+        "pista1": "Conjunto de programas e instrucciones que controlan y coordinan el computador.",
+        "pista2": "Se clasifica principalmente en programas de sistema y programas de aplicación."},
+    {"palabra": "BINARIO",
+        "categoria": "Ingeniería y Ciencia",
+        "pista1": "Sistema de numeración en base 2 que utilizan internamente las computadoras.",
+        "pista2": "Toda la información se codifica mediante secuencias de ceros (0) y unos (1)."},
+    {"palabra": "MEMORIA",
+        "categoria": "Ingeniería y Ciencia",
+        "pista1": "Espacio del computador donde se guardan datos e instrucciones temporal o permanentemente.",
+        "pista2": "La versión RAM es volátil y pierde su contenido al apagar el equipo."},
+    {"palabra": "CIBERSEGURIDAD",
+        "categoria": "Ingeniería y Ciencia",
+        "pista1": "Disciplina tecnológica dedicada a proteger sistemas, redes y datos digitales.",
+        "pista2": "Busca prevenir accesos no autorizados, robos de información y ataques informáticos."},
+    { "palabra": "SERVIDOR",
+        "categoria": "Ingeniería y Ciencia",
+        "pista1": "Computadora de alto rendimiento que gestiona recursos y servicios en una red.",
+        "pista2": "Suele utilizar sistemas operativos como Linux o Windows Server para alojar sitios web."},
+    {"palabra": "ALMACENAMIENTO",
+        "categoria": "Ingeniería y Ciencia",
+        "pista1": "Acción de conservar información de forma permanente en dispositivos no volátiles.",
+        "pista2": "Se realiza en discos duros, unidades SSD, memorias USB o en la nube."},
+    {"palabra": "ESTRUCTURA",
+        "categoria": "Ingeniería y Ciencia",
+        "pista1": "Disposición y orden de las partes dentro de un todo o sistema.",
+        "pista2": "En programación define cómo se organizan los datos en memoria para usarlos eficientemente."},
+    {"palabra": "INTERFAZ",
+        "categoria": "Ingeniería y Ciencia",
+        "pista1": "Medio visual o de texto que permite la comunicación entre el usuario y el sistema.",
+        "pista2": "Las siglas GUI se refieren a su versión gráfica con íconos, botones y ventanas."},
+
+    # --- Categoría 3: Cultura General (10 palabras) ---
+    {"palabra": "ECUADOR",
+        "categoria": "Cultura General",
+        "pista1": "País sudamericano atravesado por la línea imaginaria que divide al planeta.",
+        "pista2": "Su capital es Quito y alberga el archipiélago de las Islas Galápagos."},
+    {"palabra": "ASTRONOMIA",
+        "categoria": "Cultura General",
+        "pista1": "Ciencia natural que estudia los cuerpos celestes y los fenómenos del universo.",
+        "pista2": "Analiza planetas, estrellas, galaxias y cometas mediante telescopios."},
+    {"palabra": "FILOSOFIA",
+        "categoria": "Cultura General",
+        "pista1": "Disciplina dedicada a la reflexión crítica sobre el conocimiento y la existencia.",
+        "pista2": "Su nombre proviene del griego y significa literalmente 'amor por la sabiduría'."},
+    {"palabra": "MONTAÑA",
+        "categoria": "Cultura General",
+        "pista1": "Elevación natural de gran altura sobre la superficie terrestre.",
+        "pista2": "La cordillera de los Andes reúne algunas de las más altas de América."},
+    {"palabra": "BIBLIOTECA",
+        "categoria": "Cultura General",
+        "pista1": "Espacio organizado donde se conservan y consultan colecciones de libros.",
+        "pista2": "La más famosa de la antigüedad estuvo ubicada en la ciudad de Alejandría."},
+    {"palabra": "ORQUESTA",
+        "categoria": "Cultura General",
+        "pista1": "Agrupación musical numerosa que interpreta obras sinfónicas en conjunto.",
+        "pista2": "Cuenta con un director que coordina a todos los músicos, similar a un sistema operativo."},
+    { "palabra": "GALAPAGOS",
+        "categoria": "Cultura General",
+        "pista1": "Archipiélago volcánico del océano Pacífico famoso por su biodiversidad única.",
+        "pista2": "Inspiró a Charles Darwin para formular su teoría de la evolución."},
+    {"palabra": "CONTINENTE",
+        "categoria": "Cultura General",
+        "pista1": "Gran extensión de tierra firme separada por océanos.",
+        "pista2": "América, Europa, Asia, África, Oceanía y la Antártida son ejemplos de ello."},
+    {"palabra": "LITERATURA",
+        "categoria": "Cultura General",
+        "pista1": "Arte que utiliza la palabra escrita u oral como medio de expresión.",
+        "pista2": "Abarca géneros como la novela, la poesía, el cuento y el teatro."},
+    {"palabra": "ENERGIA",
+        "categoria": "Cultura General",
+        "pista1": "Capacidad de un cuerpo o sistema para realizar un trabajo o producir cambios.",
+        "pista2": "Según la física, no se crea ni se destruye, solo se transforma."}]
+
+NIVELES = {"1": {"nombre": "Fácil", "vidas": 8},
+    "2": {"nombre": "Normal", "vidas": 6},
+    "3": {"nombre": "Difícil", "vidas": 5}}
+
+
+# ==============================================================================
+# 2. CAPA DE COMUNICACIÓN (Communication Layer)
+# Filtra y recupera las categorías y palabras sin repetir durante la sesión.
+# ==============================================================================
+
+palabras_usadas_sesion = set()
+
+
+def obtener_categorias():
+    """Devuelve la lista ordenada de categorías disponibles en el banco."""
+    categorias = []
+    for item in BANCO_PALABRAS:
+        if item["categoria"] not in categorias:
+            categorias.append(item["categoria"])
+    return categorias
+
+
+def recuperar_palabra_secreta(categoria_elegida):
+    """Selecciona aleatoriamente una palabra de la categoría elegida
+    evitando repeticiones hasta agotar las palabras disponibles."""
+    if categoria_elegida == "Todas":
+        candidatas = BANCO_PALABRAS
+    else:
+        candidatas = [p for p in BANCO_PALABRAS if p["categoria"] == categoria_elegida]
+
+    disponibles = [p for p in candidatas if p["palabra"] not in palabras_usadas_sesion]
+
+    # Si ya se jugaron todas las palabras de esa categoría, reinicia el registro de esa categoría
+
+    if not disponibles:
+        for p in candidatas:
+            palabras_usadas_sesion.discard(p["palabra"])
+        disponibles = candidatas
+
+    seleccion = random.choice(disponibles)
+    palabras_usadas_sesion.add(seleccion["palabra"])
+    return seleccion
