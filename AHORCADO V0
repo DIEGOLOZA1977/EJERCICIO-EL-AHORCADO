@@ -1,0 +1,53 @@
+# ==============================================================================
+# 1. CAPA DE DATOS (Data Layer)
+# Almacena el banco de palabras secretas y el estado inicial en memoria RAM
+# ==============================================================================
+BANCO_PALABRAS = 
+[{"palabra": "ALGORITMO", "pista": "Secuencia finita y ordenada de pasos para resolver un problema."},
+    {"palabra": "VARIABLE", "pista": "Espacio en memoria RAM que almacena un dato cuyo valor puede cambiar."},
+    {"palabra": "PYTHON", "pista": "Lenguaje de programación interpretado y de tipado dinámico."},
+    {"palabra": "HEURISTICA", "pista": "Método basado en experiencia y creatividad para tomar decisiones rápidas."},
+    {"palabra": "BOOLEANO", "pista": "Tipo de dato lógico que solo admite los valores True o False."},
+    {"palabra": "ARQUITECTURA", "pista": "Estructura modular y organización de componentes de un software."},
+    {"palabra": "SINTAXIS", "pista": "Conjunto de reglas que rigen el uso correcto de palabras y símbolos en código."},
+    {"palabra": "PROCESADOR", "pista": "Componente de hardware (CPU) considerado el cerebro de la computadora."}]
+
+
+# ==============================================================================
+# 2. CAPA DE COMUNICACIÓN (Communication Layer)
+# Recupera los datos desde el repositorio y los distribuye hacia la lógica
+# ==============================================================================
+def recuperar_palabra_secreta():
+    """Selecciona aleatoriamente una palabra y su pista del banco de datos."""
+    registro = random.choice(BANCO_PALABRAS)
+    return registro["palabra"], registro["pista"]
+
+# ==============================================================================
+# 3. CAPA DE APLICACIÓN / LÓGICA (Application Layer)
+# Mapeo a guiones bajos, validación de letras, gestión de estado y control de fin
+# ==============================================================================
+def pasar_palabra_a_guiones(palabra_secreta):
+    """Convierte cada letra de la palabra secreta en un guion bajo ('_')."""
+    return ["_" for _ in palabra_secreta]
+
+
+def validar_letra(letra, palabra_secreta, tablero_guiones):
+    """Evalúa si la letra está en la palabra secreta.
+    Si acierta, sustituye los guiones bajos correspondientes y retorna True."""
+    acierto = False
+    for indice in range(len(palabra_secreta)):
+        if palabra_secreta[indice] == letra:
+            tablero_guiones[indice] = letra
+            acierto = True
+    return acierto
+
+
+def evaluar_victoria(tablero_guiones):
+    """Retorna True si ya no quedan guiones bajos por descubrir."""
+    return "_" not in tablero_guiones
+
+
+def evaluar_derrota(intentos_restantes):
+    """Retorna True si los intentos disponibles llegaron a cero."""
+    return intentos_restantes <= 0
+
